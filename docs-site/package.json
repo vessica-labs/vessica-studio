@@ -12,12 +12,15 @@
     "test": "node --test server.test.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "7.0.8",
     "@astrojs/check": "0.9.6",
-    "astro": "7.2.8",
+    "@astrojs/mdx": "7.0.8",
+    "astro": "7.5.2",
     "typescript": "5.9.3"
   },
   "engines": {
     "node": "24.22.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }
