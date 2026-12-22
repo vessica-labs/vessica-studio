@@ -328,39 +328,6 @@
       return "";
     }
   }
-  // Resolve the font actually available to Chromium, rather than exporting a
-  // missing first choice and asking Office to choose a different fallback.
-  const fontCache = new Map();
-  function fontFamily(cs) {
-    if (fontCache.has(cs.fontFamily)) return fontCache.get(cs.fontFamily);
-    const c = document.createElement("canvas").getContext("2d"),
-      sample = "mmmmmmmmmmWWWWiiii0123456789";
-    const measure = (f) => {
-      c.font = "72px " + f;
-      return c.measureText(sample).width;
-    };
-    let chosen = "Arial";
-    for (const f of cs.fontFamily.split(",")) {
-      const name = f.trim();
-      if (/^(sans-serif|serif|monospace)$/.test(name)) {
-        chosen = {
-          serif: "Times New Roman",
-          "sans-serif": "Arial",
-          monospace: "Courier New",
-        }[name];
-        break;
-      }
-      if (
-        measure(name + ",monospace") !== measure("monospace") ||
-        measure(name + ",serif") !== measure("serif")
-      ) {
-        chosen = name.replace(/^['"]|['"]$/g, "");
-        break;
-      }
-    }
-    fontCache.set(cs.fontFamily, chosen);
-    return chosen;
-  }
   function svgPath(n, sr) {
     const tokens =
       (n.getAttribute("d") || "").match(
@@ -754,7 +721,7 @@
               rotation: rot,
               nowrap: true,
               text: (n.textContent || "").trim(),
-              font_family: fontFamily(ns),
+              font_family: ns.fontFamily,
               font_size: parseFloat(ns.fontSize) || 16,
               bold: parseInt(ns.fontWeight) >= 600,
               italic: ns.fontStyle === "italic",
@@ -820,7 +787,7 @@
       let flow = [];
       function flushText() {
         if (!flow.length) return;
-        const box = pptxTextBox(el, flow, sr, { geom, rotation, fontFamily, opacity });
+        const box = pptxTextBox(el, flow, sr, { geom, rotation, opacity });
         if (box) elements.push(box);
         flow = [];
       }
@@ -840,7 +807,12 @@
           encodeURIComponent(video.dataset.vstdVideo) +
           "/poster";
     await walk(slide);
-    out.slides.push({ id: slide.dataset.vstd || "", elements });
+    // Keep CSS font stacks intact even when this host measures fallback glyphs.
+    out.slides.push({
+      id: slide.dataset.vstd || "",
+      font_family: getComputedStyle(slide).fontFamily,
+      elements,
+    });
   }
   const pre = document.createElement("pre");
   pre.id = "vstd-pptx-json";

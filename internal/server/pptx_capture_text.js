@@ -15,13 +15,13 @@ function pptxInlineText(node, allowBlocks) {
     [...node.childNodes].every((child) => child.nodeType === Node.COMMENT_NODE || pptxInlineText(child, allowBlocks));
 }
 
-function pptxTextBox(el, nodes, sr, { geom, rotation, fontFamily, opacity }) {
+function pptxTextBox(el, nodes, sr, { geom, rotation, opacity }) {
   const cs = getComputedStyle(el);
   const scale = 1280 / sr.width;
   const length = (value) => parseFloat(value) || 0;
   const lineHeight = (style) => length(style.lineHeight) * scale;
   const runStyle = (style, parent, underlined) => ({
-    font_family: fontFamily(style),
+    font_family: style.fontFamily,
     font_size: (length(style.fontSize) || 16) * scale,
     bold: parseInt(style.fontWeight) >= 600,
     italic: style.fontStyle !== "normal",
@@ -107,7 +107,13 @@ function pptxTextBox(el, nodes, sr, { geom, rotation, fontFamily, opacity }) {
   let align = cs.textAlign.replace(/^-webkit-/, "");
   if (align === "start" || align === "end") align = (align === "start") === (cs.direction === "ltr") ? "left" : "right";
   if (align === "match-parent") align = "left";
-  const nowrap = cs.whiteSpace === "nowrap" || cs.whiteSpace === "pre";
+  // Office can measure a title or numeric label slightly wider than Chromium.
+  // Keep a single line in a shrink-to-fit box, but let fixed-width copy reflow.
+  const shrinkToFit = cs.position === "absolute" &&
+    el.computedStyleMap?.().get("width")?.toString() === "auto" &&
+    paragraphs.length === 1 && Math.abs(contentRight - right) < 1 &&
+    rects.every((r) => r.top < rects[0].bottom && r.bottom > rects[0].top);
+  const nowrap = cs.whiteSpace === "nowrap" || cs.whiteSpace === "pre" || shrinkToFit;
   const x = align === "left" ? left : Math.min(left, contentLeft);
   const g = geom({ left: x, top, width: Math.max(contentRight, right) - x, height: bottom - top }, sr);
   const rot = rotation(cs);

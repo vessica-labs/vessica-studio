@@ -25,6 +25,43 @@ type PPTXTextRun struct {
 	LetterSpacing float64 `json:"letter_spacing,omitempty"`
 }
 
+// pptxTypeface picks the authored family, not the fallback installed on the
+// capture host. CSSOM quotes names containing commas. Only generic families
+// and platform aliases need mapping to names that PowerPoint can use.
+func pptxTypeface(stack string) string {
+	for stack != "" {
+		stack = strings.TrimSpace(stack)
+		if len(stack) > 0 && (stack[0] == '"' || stack[0] == '\'') {
+			var family strings.Builder
+			for i := 1; i < len(stack) && stack[i] != stack[0]; i++ {
+				if stack[i] == '\\' && i+1 < len(stack) {
+					i++
+				}
+				family.WriteByte(stack[i])
+			}
+			if family.Len() > 0 {
+				return family.String()
+			}
+		}
+		name, rest, _ := strings.Cut(stack, ",")
+		stack = rest
+		name = strings.TrimSpace(name)
+		switch strings.ToLower(name) {
+		case "", `""`, "''", "-apple-system", "blinkmacsystemfont", "system-ui", "ui-sans-serif":
+			continue
+		case "serif", "ui-serif":
+			return "Times New Roman"
+		case "monospace", "ui-monospace":
+			return "Courier New"
+		case "sans-serif", "ui-rounded", "cursive", "fantasy", "emoji", "math", "fangsong":
+			return "Arial"
+		default:
+			return name
+		}
+	}
+	return "Arial"
+}
+
 func textRunPropertiesXML(tag string, run PPTXTextRun) string {
 	color := run.Color
 	if color == "" {
@@ -36,10 +73,7 @@ func textRunPropertiesXML(tag string, run PPTXTextRun) string {
 	}
 	// CSS px to PowerPoint points, represented in hundredths of a point.
 	sz := max(100, min(400000, int(math.Round(size*75))))
-	font := strings.Trim(strings.TrimSpace(strings.Split(run.FontFamily, ",")[0]), ` "'`)
-	if font == "" {
-		font = "Arial"
-	}
+	font := pptxTypeface(run.FontFamily)
 	underline := ""
 	if run.Underline {
 		underline = ` u="sng"`
@@ -68,7 +102,7 @@ func textXML(e PPTXElement, id int, name string) string {
 	// Chromium Range bounds and Office's first-line leading differ by font.
 	// Legacy/unmeasured and unknown fonts retain their existing positioning.
 	if e.Measured && math.Abs(e.Rotation) < .01 {
-		switch strings.ToLower(e.FontFamily) {
+		switch strings.ToLower(pptxTypeface(e.FontFamily)) {
 		case "henderson bcg sans", "henderson bcg serif":
 			e.Y -= e.FontSize * .067
 		case "arial":
