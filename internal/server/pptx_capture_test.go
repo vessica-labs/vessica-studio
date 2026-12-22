@@ -164,6 +164,9 @@ func TestPPTXCaptureRealBrowserEditableTextAndClippedCover(t *testing.T) {
 <p class="preserved" data-edit="text">First line
 
 Third line</p>
+<div class="stat" style="position:absolute;left:740px;top:80px;font-size:41px;letter-spacing:-1.8px">50%</div>
+<div class="title" style="position:absolute;left:70px;top:600px;font-size:48px">A one-line heading</div>
+<div class="body" style="position:absolute;left:750px;top:240px;width:350px">Room to edit</div>
 </section>`
 	if err := os.WriteFile(st.SlidePath("demo", "0010-a", ".html"), []byte(fragment), 0600); err != nil {
 		t.Fatal(err)
@@ -222,10 +225,16 @@ Third line</p>
 			}
 			layers = append(layers, "preserved")
 		case e.Kind == "text":
+			if (e.Name == "stat" || e.Name == "title") && !e.NoWrap {
+				t.Errorf("shrink-to-fit %s can wrap after a font metric change", e.Name)
+			}
+			if e.Name == "body" && e.NoWrap {
+				t.Error("fixed-width body text should still wrap when edited")
+			}
 			layers = append(layers, e.Name)
 		}
 	}
-	if strings.Join(layers, ",") != "art,accent,copy,P,preserved" {
+	if strings.Join(layers, ",") != "art,accent,copy,P,preserved,stat,title,body" {
 		t.Fatalf("unexpected layers or additional text boxes: %v", layers)
 	}
 }

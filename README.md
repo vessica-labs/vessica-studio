@@ -708,12 +708,17 @@ bundles, and source-asset manifests. Delete that directory at any time to force
 a clean rebuild. Editable PowerPoint converts supported rendered elements into
 native PresentationML objects. Multiline text stays in one editable box with
 authored breaks and inline styles. PowerPoint wraps the text at the box width
-as you edit. Polygon-clipped artwork keeps its crop, and solid polygon shapes
+as you edit. Single-line, shrink-to-fit labels keep their line intact when
+font metrics differ slightly. Polygon-clipped artwork keeps its crop, and solid polygon shapes
 remain editable. SVG paths retain editable subpaths, Bézier controls, gradient
 stops and dash patterns. Generated CSS bullets and arrows are included. Complex CSS
 backgrounds, masks and shadows become individual pictures, while text and
-ordinary shapes remain editable. The installed font that Chromium actually
-uses is recorded; the same font should be available on the PowerPoint machine.
+ordinary shapes remain editable. Editable exports retain the first named CSS
+font for text, inline runs and SVG labels, even when the export host lacks it.
+The first exported slide supplies the PowerPoint theme’s default font. Font
+files are not embedded. Install the deck’s fonts on the PowerPoint machine
+to display them. For the closest match in line breaks and positioning, also
+install them on the machine running Chromium before exporting.
 
 Registered MP4 assets are embedded with their posters in editable exports.
 In PowerPoint slide show, the first advance on a video slide starts playback
