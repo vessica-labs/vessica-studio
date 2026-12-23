@@ -22,6 +22,56 @@
     root.appendChild(c);
     return host;
   }
+  let filmMoveVersion=0;
+  async function moveFilmSlide(id,targetId,before){
+    const oldOrder=slides.slice();
+    const moved=slides.find(s=>s.dataset.vstd===id);
+    const target=slides.find(s=>s.dataset.vstd===targetId);
+    if(!moved||!target||moved===target)return;
+    const next=slides.filter(s=>s!==moved);
+    next.splice(next.indexOf(target)+(before?0:1),0,moved);
+    if(next.every((s,i)=>s===slides[i]))return;
+    const index=next.indexOf(moved);
+    const apply=order=>{
+      const active=slides[cur];
+      slides.splice(0,slides.length,...order);
+      const thumbnails=new Map([...filmList.querySelectorAll('.fthumb')].map(t=>[t.dataset.vstd,t]));
+      const unused=filmList.querySelector('.funused');
+      const following=order.slice(order.indexOf(moved)+1).find(s=>!s.hasAttribute('data-parked'));
+      filmList.insertBefore(thumbnails.get(id),following?thumbnails.get(following.dataset.vstd):unused);
+      const numbers=new Map(visIdx().map((index,position)=>[index,position+1]));
+      slides.forEach((s,i)=>{
+        const thumb=thumbnails.get(s.dataset.vstd);
+        if(!thumb)return;
+        thumb.dataset.i=i;
+        if(s.hasAttribute('data-parked'))return;
+        const number=numbers.get(i);
+        thumb.querySelector('.fn').textContent=number;
+        thumb.setAttribute('aria-label','Slide '+number);
+        const pill=thumb.querySelector('.fmini')?.shadowRoot?.querySelector('.pgpill');
+        if(pill)pill.textContent=number;
+      });
+      cur=slides.indexOf(active);
+      renumberPills();
+    };
+    const version=++filmMoveVersion;
+    apply(next);
+    show(index);
+    buildAgenda();
+    try{
+      await moveSeq([id],next[index-1]?.dataset.vstd||'');
+      toast('Slide moved');
+    }catch(error){
+      if(version===filmMoveVersion){
+        apply(oldOrder);
+        show(cur);
+        buildAgenda();
+      }
+      toast('Move failed: '+error.message);
+    }finally{
+      await refreshPresentation(true);
+    }
+  }
   function filmThumb(s,i){
     const t=document.createElement('div');t.className='fthumb';t.dataset.i=i;t.dataset.vstd=s.dataset.vstd||'';t.tabIndex=0;
     const parked=s.hasAttribute('data-parked'),title=s.querySelector('.s-title,h1,h2')?.textContent.trim()||s.dataset.sec||'Slide '+(i+1);
@@ -30,8 +80,8 @@
     if(parked)t.classList.add('parkedSlide');
     t.appendChild(miniClone(s));
     const n=document.createElement('span');n.className='fn';n.textContent=parked?'Unused':dispNum(i);t.appendChild(n);
-    t.addEventListener('click',()=>show(i));
-    t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(i);}});
+    t.addEventListener('click',()=>show(Number(t.dataset.i)));
+    t.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(Number(t.dataset.i));}});
     if(canEditDeck()&&s.dataset.vstd){
       t.draggable=true;
       t.addEventListener('dragstart',e=>{dragSrc=s.dataset.vstd;ovSel.clear();t.classList.add('dragging');try{e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragSrc);}catch(_){}});
@@ -43,11 +93,14 @@
         if(!dragSrc||dragSrc===s.dataset.vstd)return;
         if(s.hasAttribute('data-parked')){dropSel({type:'park'},{stay:true,index:cur});return;}
         const r=t.getBoundingClientRect(),before=e.clientY<r.top+r.height/2;
-        const rest=slides.filter(x=>x.dataset.vstd!==dragSrc&&!x.hasAttribute('data-parked'));
-        const restAll=slides.filter(x=>x.dataset.vstd!==dragSrc);
-        let k=rest.indexOf(s);if(before)k--;
-        if(k<0)dropSel({type:'front'},{stay:true,index:0});
-        else dropSel({type:'after',id:rest[k].dataset.vstd},{stay:true,index:restAll.indexOf(rest[k])+1});
+        if(slides.find(x=>x.dataset.vstd===dragSrc)?.hasAttribute('data-parked')){
+          const rest=slides.filter(x=>!x.hasAttribute('data-parked'));
+          const after=rest[rest.indexOf(s)-(before?1:0)];
+          dropSel(after?{type:'after',id:after.dataset.vstd}:{type:'front'},{stay:true,index:after?slides.filter(x=>x.dataset.vstd!==dragSrc).indexOf(after)+1:0});
+          return;
+        }
+        const id=dragSrc;dragSrc=null;
+        void moveFilmSlide(id,s.dataset.vstd,before);
       });
     }
     return t;

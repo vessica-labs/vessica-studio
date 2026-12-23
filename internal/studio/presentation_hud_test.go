@@ -31,7 +31,7 @@ func TestPresentationHUDKeepsEditingActionsInEditorRibbon(t *testing.T) {
 			t.Fatalf("presentation HUD control %s is not edit-only and hidden", id)
 		}
 	}
-	for _, label := range []string{"Sticky note", "Companion", "Knowledge base", "New slide"} {
+	for _, label := range []string{"Annotate", "Companion", "Knowledge base", "New slide"} {
 		if !strings.Contains(html, `data-tip="`+label) {
 			t.Fatalf("editor ribbon lost %s", label)
 		}

@@ -11,7 +11,7 @@ import (
 	"github.com/vessica-labs/vessica-studio/internal/chromium"
 )
 
-func TestMeetingBriefControlsVisibleInPresentationAndEditor(t *testing.T) {
+func TestMeetingBriefControlsOnlyInEditor(t *testing.T) {
 	browser := chromium.Find("")
 	if browser == "" {
 		t.Skip("Chrome/Chromium unavailable")
@@ -49,16 +49,14 @@ func TestMeetingBriefControlsVisibleInPresentationAndEditor(t *testing.T) {
 	got, err := chromium.Evaluate(ctx, browser, srv.URL+"/d/demo/", `(()=>{
   if(document.readyState!=='complete'||!window.__vme?.presenter||!window.__vbrief)return '';
   const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  const hud=document.querySelector('#kbbtn');
-  if(!visible(hud))return 'presentation KB hidden';
-  hud.click();
-  const dialog=document.querySelector('dialog[aria-label="Deck meeting brief"]');
-  if(!dialog?.open)return 'presentation drawer unavailable';
-  dialog.close();document.querySelector('#editbtn').click();
+  if(document.querySelector('#hud [data-act="grid"],#kbbtn'))return 'presentation edit controls';
+  document.querySelector('#editbtn').click();
+  if(!visible(document.querySelector('#editRibbon [data-act="grid"]')))return 'editor grid hidden';
   const ribbon=document.querySelector('#editRibbon [data-act="kb"]');
   if(!visible(ribbon))return 'editor KB hidden';
   ribbon.click();
-  return dialog.open?'ok':'editor drawer unavailable';
+  const dialog=document.querySelector('dialog[aria-label="Deck meeting brief"]');
+  return dialog?.open&&getComputedStyle(dialog).padding==='24px'?'ok':'editor drawer unavailable';
 })()`)
 	if err != nil {
 		t.Fatal(err)

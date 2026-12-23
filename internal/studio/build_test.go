@@ -111,7 +111,7 @@ func TestBuildUsesEmbeddedPlayer(t *testing.T) {
 		`name:'open_companion'`,                           // Vessica can open the narrative editor
 		`addEventListener('paste'`,                        // clipboard images can be placed on slides
 		`keyTargetIsTextEntry`,                            // typing surfaces suppress deck hotkeys
-		`pad.addEventListener('keydown'`,                  // Sticky keystrokes cannot bubble to the player
+		`pad.addEventListener("keydown"`,                  // Sticky keystrokes cannot bubble to the player
 		`interactionSurfaceOpen()`,                        // background reloads cannot dismiss Sticky or Companion
 		`scheduleAutosave()`,                              // dirty presentation edits save automatically
 		`addEventListener('pagehide',flushAutosave`,       // navigating away flushes pending edits with keepalive

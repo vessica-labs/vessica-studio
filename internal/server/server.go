@@ -220,6 +220,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/deck/{deck}/export.pdf", s.handleExportPDF)
 	mux.HandleFunc("GET /api/deck/{deck}/export.pptx", s.handleExportPPTX)
 	mux.HandleFunc("GET /api/deck/{deck}/print.html", s.handlePrintHTML)
+	mux.HandleFunc("PUT /api/deck/{deck}/title", s.editOnly(s.handleDeckTitle))
 	mux.HandleFunc("GET /api/deck/{deck}/status", s.handleDeckStatus)
 	mux.HandleFunc("GET /api/deck/{deck}/voice-context", s.handleVoiceContext)
 	mux.HandleFunc("GET /api/deck/{deck}/slide/{id}", s.handleGetSlide)

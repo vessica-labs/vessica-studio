@@ -436,3 +436,34 @@ func TestFullCompanionEditRejectsStaleHash(t *testing.T) {
 		t.Fatalf("status = %d, want 409; body=%s", rr.Code, rr.Body.String())
 	}
 }
+
+func TestEditorTitle(t *testing.T) {
+	st := testStudio(t)
+	path := filepath.Join(st.DeckDir("demo"), "deck.yaml")
+	if err := os.WriteFile(path, []byte("title: Demo\ntheme: default\nextra: original # retained\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		mode  Mode
+		title string
+		want  int
+	}{{ModePresent, "Blocked", 403}, {ModeStudio, " ", 400}, {ModeStudio, "New name", 200}} {
+		rr := httptest.NewRecorder()
+		New(st, tt.mode).Routes().ServeHTTP(rr, httptest.NewRequest("PUT", "/api/deck/demo/title", strings.NewReader(`{"title":"`+tt.title+`"}`)))
+		if rr.Code != tt.want {
+			t.Fatalf("%s: %d %s", tt.mode, rr.Code, rr.Body.String())
+		}
+	}
+	meta, err := st.LoadDeckMeta("demo")
+	raw, readErr := os.ReadFile(path)
+	if readErr != nil || !strings.Contains(string(raw), "extra: original # retained") {
+		t.Fatalf("rename lost custom deck metadata: %s (%v)", raw, readErr)
+	}
+	if err != nil || meta.Title != "New name" {
+		t.Fatalf("meta: %#v %v", meta, err)
+	}
+	html, _, _ := st.ReadSlide("demo", "0010-a")
+	if !strings.Contains(html, "Before") {
+		t.Fatal("slide title changed")
+	}
+}

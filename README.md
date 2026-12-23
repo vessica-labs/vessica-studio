@@ -1031,13 +1031,22 @@ when reporting a bug or confirming which engine build a hosted studio runs.
 
 Press **E** (or choose **Edit** in the player HUD) to enter edit mode. The
 bottom HUD gives way to a ribbon across the top of the window: home, deck
-title, slide stepper, new slide, grid, agenda, notes, sticky, companion,
+title, slide stepper, new slide, grid, agenda, notes, Annotate, companion,
 knowledge base, Vessica, a save indicator, download, share, **Present**, and
 **Done**. Every ribbon control shows its name and keyboard shortcut in a
 tooltip on hover or focus. A slide panel on the left lists thumbnails of every
 slide: click one to jump to it, drag one to reorder, and use **New slide** at
 the bottom to insert after the current slide. The panel collapses from its
 header button and remembers that choice.
+
+Edit the title at the top left and press Enter or click away to rename the
+presentation. Escape cancels. Local Studio saves the title in deck.yaml via
+`PUT /api/deck/{deck}/title` with a JSON `title` of 1–200 characters. Hosted
+editors use the catalog rename action. Grid and Knowledge base appear in Edit.
+
+Select an object and choose **Annotate**, or drag the note header to an item.
+Queue each instruction separately. Drag a saved pin in Edit to change its
+target. The agent can read each note and target in the companion's Edit requests.
 
 Select a supported text, shape, image, or chart element on the slide and an
 object bar slides in under the ribbon with the controls that apply to that
@@ -1748,8 +1757,7 @@ maintained in the background for that deck and restored when voice reconnects.
 It retains useful facts, goals, decisions, brainstormed ideas, open questions,
 and research sources. There is no private prep mode: everything saved may be
 referenced in the later client conversation. Conversation transcripts are not
-stored. The **KB** control is available in both the presentation HUD and editor
-ribbon. It displays the saved Markdown and save status;
+stored. The **Knowledge base** control is available in the editor ribbon. It displays the saved Markdown and save status;
 **Clear context** empties it and restarts active voice to remove old session
 history. Failed updates retain the previous brief and display an unsaved state.
 

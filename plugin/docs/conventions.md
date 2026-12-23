@@ -17,6 +17,12 @@ Each slide is TWO files with the same basename in `slides/`:
   `## Intent`, `## Key ideas`, `## Evidence & sources`, `## Talk track`,
   `## Visual direction`, `## Log`.
 
+When asked to create a reusable design style, use a distinct descriptive theme
+directory at `themes/<style-name>/theme.css` and set the deck's theme to that
+name. Define light styling on `.slide` and dark overrides on `.dark` or
+`.slide.dark`. Templates discovers these variants from active presentations
+after authorized Cloud sync. Keep the shared default theme for stock starters.
+
 Studio may also create an optional `NNNN-slug.link.yaml` provenance sidecar.
 This is a Vessica-managed logical link, never an OS symlink. The HTML/Markdown
 pair is the retained snapshot; the sidecar records the source deck/slide,
