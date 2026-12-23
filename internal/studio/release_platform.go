@@ -13,7 +13,7 @@ import (
 // Platform resources come exclusively from compiled-in engine assets. A host
 // must install them from its pinned engine, never trust a tenant's platform label.
 func PlatformDeliveryResources() (map[string][]byte, error) {
-	player, err := templates.ReadFile("templates/player.html")
+	player, err := playerWithEmbeddedCSS()
 	if err != nil {
 		return nil, err
 	}
@@ -65,7 +65,7 @@ func extractPlatformDelivery(root, html string, assets map[string]struct{}) (str
 		return "", err
 	}
 	// Replace only exact compiled-in CSS, never deck overrides or custom themes.
-	player, _ := templates.ReadFile("templates/player.html")
+	player, _ := playerWithEmbeddedCSS()
 	blocks := regexp.MustCompile(`(?s)<style>(.*?)</style>`).FindAllStringSubmatch(string(player), -1)
 	theme, _ := templates.ReadFile("templates/default-theme/theme.css")
 	replace := func(source, whole string) error {

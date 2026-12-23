@@ -264,3 +264,39 @@ func TestDeliveryTemplateRewritesEntityQuotedCSSURLs(t *testing.T) {
 		})
 	}
 }
+
+func TestDeliveryExtractsPlayerCSSWithCustomTheme(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "studio.yaml"), "theme_default: default\n")
+	writeFile(t, filepath.Join(root, "themes/default/theme.css"), ".slide{color:papayawhip}")
+	writeFile(t, filepath.Join(root, "decks/demo/deck.yaml"), "title: Demo\ntheme: default\n")
+	writeFile(t, filepath.Join(root, "decks/demo/slides/0010-a.html"), `<section class="slide">Demo</section>`)
+	writeFile(t, filepath.Join(root, "decks/demo/slides/0010-a.md"), "# Source\n")
+	st, err := Open(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := filepath.Join(t.TempDir(), "release")
+	manifest, err := st.BuildReleaseWithOptions("demo", output, ReleaseEngineIdentity{Name: "vstd", Version: "test", Revision: strings.Repeat("a", 40)}, ReleaseOptions{Optimize: true, DeliveryTemplate: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resources, err := PlatformDeliveryResources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, artifact := range manifest.Artifacts {
+		if !strings.HasPrefix(artifact.Path, "assets/platform/") {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(output, artifact.Path))
+		if err != nil || !bytes.Equal(data, resources[artifact.Path]) || bytes.Contains(data, []byte("papayawhip")) {
+			t.Fatalf("unexpected platform CSS %s", artifact.Path)
+		}
+		found = true
+	}
+	if !found {
+		t.Fatal("player CSS missing from delivery manifest")
+	}
+}
