@@ -68,8 +68,8 @@
       return {render,async open(){
         if(!dialog){
           dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Deck meeting brief');
-          dialog.style.cssText='width:min(760px,90vw);max-height:80vh;padding:24px;border:1px solid #777;border-radius:12px;background:#17191e;color:#efeee7;';
-          dialog.innerHTML='<h2 style="margin-top:0">Meeting brief</h2><p>Saved context for this deck. Vessica can reference everything here in conversation.</p><p role="status" aria-live="polite"></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:48vh;overflow:auto;font:15px/1.5 ui-monospace,monospace;user-select:text"></pre><div style="display:flex;gap:12px;justify-content:flex-end"><button type="button" data-clear>Clear context</button><button type="button" data-close>Close</button></div>';
+          dialog.className='meeting-brief';
+          dialog.innerHTML='<h2>Meeting brief</h2><p>Vessica can reference this saved context in conversation.</p><p role="status" aria-live="polite"></p><pre></pre><footer><button type="button" data-clear>Clear context</button><button type="button" data-close>Close</button></footer>';
           dialog.querySelector('[data-close]').onclick=()=>dialog.close();
           dialog.querySelector('[data-clear]').onclick=async()=>{
             const button=dialog.querySelector('[data-clear]');button.disabled=true;

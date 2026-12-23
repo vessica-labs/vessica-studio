@@ -179,6 +179,17 @@ func (s *Studio) BuildWithAudienceURL(deck string, audienceURL *string) (string,
 		return "", err
 	}
 	player = []byte(strings.Replace(string(player), "/*VSTD:TEXT-EDIT*/", string(textEditJS), 1))
+	for _, asset := range []struct{ marker, path string }{
+		{"/*VSTD:ANNOTATIONS*/", "templates/annotations.js"},
+		{"/*VSTD:ANNOTATION-CSS*/", "templates/annotations.css"},
+		{"/*VSTD:TITLE-EDITOR*/", "templates/title-editor.js"},
+	} {
+		content, err := templates.ReadFile(asset.path)
+		if err != nil {
+			return "", err
+		}
+		player = []byte(strings.Replace(string(player), asset.marker, string(content), 1))
+	}
 	out := strings.Replace(string(player), "/*VSTD:BUNDLES*/", string(bundleDownloadJS)+"\n"+string(bundleJS), 1)
 	out = strings.Replace(out, "/*VSTD:EXPORTS*/", string(exportDownloadJS), 1)
 	out = strings.ReplaceAll(out, "<!--VSTD:TITLE-->", htmlEscape(meta.Title))

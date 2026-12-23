@@ -127,25 +127,16 @@ body.editmode #vstatus{top:60px}
 #overview .thumb .tprog .fill::after{content:'';position:absolute;left:-40%;width:40%;top:0;bottom:0;
   background:linear-gradient(90deg,transparent,#FFC98A,transparent);animation:vprogslide 1.6s linear infinite}
 #hudSticky.pending{color:var(--vstd-accent)!important;font-weight:700}
-/* sticky pad: a warm paper note in the Studio palette */
-#stickyPad{position:fixed;left:50%;bottom:64px;z-index:106;width:340px;background:#FFF6E4;border:1px solid #F1DDB8;border-radius:6px;
-  box-shadow:0 14px 40px rgba(26,26,26,.28);padding:16px;transform:translateX(-50%) rotate(-1deg);display:none;font-family:var(--vstd-ui);color:var(--vstd-ink)}
-#stickyPad h4{margin:0 0 8px;font:600 11px/1.5 var(--vstd-ui);color:var(--vstd-accent-deep);letter-spacing:.13em;text-transform:uppercase}
-.stickyref{outline:2.5px dashed var(--vstd-accent)!important;outline-offset:3px;border-radius:4px}
-#stickyPad .ref{display:none;align-items:center;gap:8px;background:var(--vstd-accent-deep);color:var(--vstd-paper);border-radius:6px;
-  padding:5px 10px;font-size:11.5px;margin-bottom:8px;font-weight:600}
-#stickyPad .ref span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#stickyPad .ref b{cursor:pointer;font-size:14px;line-height:1}
-#stickyPad .aim{font-size:10.5px;color:var(--vstd-muted);margin-bottom:6px}
-#stickyPad .open-notes{max-height:110px;overflow:auto;margin-bottom:8px}
-#stickyPad .open-notes div{font-size:11.5px;color:var(--vstd-muted);border-left:3px solid var(--vstd-accent);padding:3px 8px;margin-bottom:4px;background:var(--vstd-paper);border-radius:0 4px 4px 0}
-#stickyPad textarea{width:100%;box-sizing:border-box;height:92px;border:1px dashed var(--vstd-line-strong);background:var(--vstd-paper);border-radius:6px;
-  padding:8px;font:14px var(--vstd-ui);color:var(--vstd-ink);resize:vertical;outline:none}
-#stickyPad textarea:focus{border-style:solid;border-color:var(--vstd-accent-deep)}
-#stickyPad .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
-#stickyPad .hint{font-size:10.5px;color:var(--vstd-muted)}
-#stickyPad button{background:var(--vstd-accent-deep);color:var(--vstd-paper);border:none;border-radius:7px;padding:7px 16px;font:600 12px var(--vstd-ui);cursor:pointer;min-height:32px}
-#stickyPad button:hover{background:var(--vstd-accent-hover)}
+dialog.meeting-brief{position:fixed;inset:0;margin:auto;width:min(660px,calc(100vw - 40px));max-height:80vh;box-sizing:border-box;padding:24px;border:1px solid var(--vstd-line);border-radius:12px;background:var(--vstd-paper);color:var(--vstd-ink);font:14px/1.5 var(--vstd-ui);box-shadow:0 16px 60px #0003}
+.meeting-brief::backdrop{background:#0005}
+.meeting-brief h2{margin:0;font:600 21px var(--vstd-ui)}
+.meeting-brief p{margin:8px 0;color:var(--vstd-muted)}
+.meeting-brief [role=status]{font-size:12px}
+.meeting-brief pre{margin:12px 0 20px;padding:16px;max-height:44vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;background:var(--vstd-cream);border:1px solid var(--vstd-line);border-radius:6px;font:inherit}
+.meeting-brief footer{display:flex;justify-content:flex-end;gap:8px}
+.meeting-brief button{padding:7px 14px;background:var(--vstd-paper);color:inherit;border:1px solid var(--vstd-line-strong);border-radius:6px;font:inherit;cursor:pointer}
+.meeting-brief button[data-close]{background:var(--vstd-accent-deep);color:var(--vstd-paper);border-color:transparent}
+/*VSTD:ANNOTATION-CSS*/
 /* companion drawer: rail header over a paper document */
 #companionDrawer{position:fixed;right:0;top:0;bottom:0;z-index:145;width:min(560px,94vw);background:var(--vstd-paper);color:var(--vstd-ink);
   box-shadow:-18px 0 55px rgba(0,0,0,.34);transform:translateX(105%);transition:transform .22s var(--vstd-ease);display:flex;flex-direction:column;font-family:var(--vstd-ui)}
@@ -253,7 +244,8 @@ body.editmode #hud,body.editmode #progress{display:none}
   box-sizing:border-box;padding:0 12px;background:var(--vstd-paper);color:var(--vstd-ink);border-bottom:1px solid var(--vstd-line);
   font:500 12px var(--vstd-ui);white-space:nowrap}
 body.editmode #editRibbon{display:flex}
-#editRibbon .rtitle{font:450 14px var(--vstd-display);letter-spacing:-.01em;padding:0 6px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+#editRibbon .rtitle{background:transparent;color:inherit;border:1px solid transparent;border-radius:6px;width:25vw;min-width:100px;height:32px;font:450 14px var(--vstd-display);letter-spacing:-.01em;padding:0 6px;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+#editRibbon .rtitle:is(:hover,:focus){border-color:var(--vstd-line-strong);background:var(--vstd-paper)}
 #editRibbon .rgrow,#objectBar .rgrow{flex:1 1 auto}
 #editRibbon .rsep,#objectBar .rsep{width:1px;height:20px;background:var(--vstd-line);margin:0 4px;flex:0 0 auto}
 #editRibbon .rwrap{position:relative;display:inline-flex}
@@ -412,7 +404,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   <button data-act="vessica" id="hudVessica" data-presenter-control style="display:none" title="Start/stop Vessica (V)">Vessica</button>
   <button data-act="avatar" id="hudAvatar" data-presenter-control style="display:none" role="switch" aria-checked="false" title="Use video avatar when Vessica is awake">Avatar off</button>
   <button data-act="menu" data-presenter-control style="display:none">Agenda</button>
-  <button data-act="grid" data-presenter-control style="display:none">Grid</button>
   <button data-act="sticky" id="hudSticky" data-edit-control style="display:none">Sticky</button>
   <button data-act="companion" id="companionbtn" data-edit-control style="display:none">Companion</button>
   <button data-act="notes" data-presenter-control style="display:none">Notes</button>
@@ -476,7 +467,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </svg>
 <div id="editRibbon" role="toolbar" aria-label="Presentation editing controls">
   <button type="button" class="ico" data-act="home" data-mirror="homebtn" data-tip="All presentations" aria-label="All presentations"><svg class="i"><use href="#vi-home"/></svg></button>
-  <div class="rtitle" id="ribbonTitle"></div>
+  <input class="rtitle" id="ribbonTitle" aria-label="Presentation title" maxlength="200" readonly>
   <div class="rgrow"></div>
   <div class="stepper"><button type="button" class="ico" data-act="prev" data-tip="Previous slide" data-key="&#8592;" aria-label="Previous slide"><svg class="i"><use href="#vi-chevl"/></svg></button><span class="rcnt" id="rcnt">1 / 1</span><button type="button" class="ico" data-act="next" data-tip="Next slide" data-key="&#8594;" aria-label="Next slide"><svg class="i"><use href="#vi-chevr"/></svg></button></div>
   <span class="rsep"></span>
@@ -489,9 +480,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   <button type="button" class="ico" data-act="menu" data-tip="Agenda" data-key="M" aria-label="Agenda"><svg class="i"><use href="#vi-list"/></svg></button>
   <button type="button" class="ico" data-act="notes" data-tip="Speaker notes" data-key="N" aria-label="Speaker notes"><svg class="i"><use href="#vi-notes"/></svg></button>
   <span class="rsep"></span>
-  <button type="button" class="ico" data-act="sticky" data-mirror="hudSticky" data-tip="Sticky note" data-key="S" aria-label="Sticky note"><svg class="i"><use href="#vi-sticky"/></svg></button>
+  <button type="button" class="ico" data-act="sticky" data-mirror="hudSticky" data-tip="Annotate" data-key="S" aria-label="Annotate"><svg class="i"><use href="#vi-sticky"/></svg></button>
   <button type="button" class="ico" data-act="companion" data-mirror="companionbtn" data-tip="Companion" aria-label="Companion"><svg class="i"><use href="#vi-companion"/></svg></button>
-  <button type="button" class="ico" data-act="kb" data-mirror="kbbtn" data-tip="Knowledge base" aria-label="Knowledge base"><svg class="i"><use href="#vi-kb"/></svg></button>
+  <button type="button" class="ico" data-act="kb" data-slide-edit data-tip="Knowledge base" aria-label="Knowledge base"><svg class="i"><use href="#vi-kb"/></svg></button>
   <button type="button" class="ico" data-act="vessica" data-tip="Vessica" data-key="V" aria-label="Vessica"><svg class="i"><use href="#vi-vessica"/></svg></button>
   <div class="rgrow"></div>
   <button type="button" id="saveStatus" class="saved" data-act="save" data-tip="Save now" data-key="&#8984;S"><span class="dot"></span><span class="txt">Saved</span><span class="kbd">&#8984;S</span></button>
@@ -649,13 +640,17 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
 
   // page numbers: only in-flow (non-parked) slides are numbered
+  const authoredPills=new WeakMap();
   function renumberPills(){
     let n=0;
     slides.forEach(s=>{
       const parked=s.hasAttribute('data-parked');
       if(!parked)n++;
       const p=s.querySelector('.pgpill');
-      if(p)p.textContent=parked?'·':n;
+      if(p){
+        if(!authoredPills.has(s))authoredPills.set(s,p.textContent);
+        p.textContent=parked?'·':n;
+      }
     });
   }
   renumberPills();
@@ -675,6 +670,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const pad=em?28:0,barRoom=em?44:0; // desk margins + room for the floating object bar
     scale=Math.min((innerWidth-left-pad*2)/1280,(innerHeight-top-barRoom-pad*2)/720)*(em?1:0.985);
     frame.style.transform=`scale(${scale})`;frame.style.transformOrigin='center center';
+    window.dispatchEvent(new Event('vstd:annotation-layout'));
   }
   addEventListener('resize',fit);fit();
 
@@ -969,7 +965,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     else if(a==='add-image')chooseImage();
     else if(a==='addtext')addTextBox();
     else if(a==='shapes')toggleShapeMenu(b);
-    else if(a==='kb'){const k=document.getElementById('kbbtn');if(k)k.click();}
+    else if(a==='kb'&&editMode&&canEditDeck())window.__vopenBrief?.();
     else if(a==='film')toggleFilm();
   }
   document.getElementById('hud').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hudAction(b);});
@@ -1125,7 +1121,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     else if(e.key==='n'||e.key==='N'){notesOn=!notesOn;notesPanel.classList.toggle('open',notesOn);}
     else if(editMode&&(e.key==='s'||e.key==='S')){e.preventDefault();if(window.__stickyToggle)window.__stickyToggle();}
     else if(e.key==='m'||e.key==='M')menu.classList.toggle('open');
-    else if(e.key==='g'||e.key==='G'){buildOv();overview.classList.toggle('open');if(window.__vprogApply)window.__vprogApply();}
+    else if(editMode&&(e.key==='g'||e.key==='G')){buildOv();overview.classList.toggle('open');if(window.__vprogApply)window.__vprogApply();}
     else if(e.key==='e'||e.key==='E')toggleEdit();
     else if(e.key==='p'||e.key==='P')enterPresent();
     else if(e.key==='v'||e.key==='V'){
@@ -1192,16 +1188,18 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(cropMode)toast('Crop: drag the picture inside its frame · Zoom changes the crop · arrows fine-tune · C or Esc exits',5000);
   }
 
+  /*VSTD:TITLE-EDITOR*/
   function toggleEdit(){
     if(!window.VSTDPresenterControl())return;
     editMode=!editMode;
     document.body.classList.toggle('editmode',editMode);
+    document.dispatchEvent(new Event('vstd:edit-mode'));
     document.getElementById('savebtn').style.display=editMode?'':'none';
     document.getElementById('editbtn').style.color=editMode?'var(--vstd-accent)':'';
-    if(!editMode){stopTextEdit();setCropMode(false);clearSel();document.body.classList.remove('hassel');frameObs.disconnect();}
+    if(!editMode){overview.classList.remove('open');stopTextEdit();setCropMode(false);clearSel();document.body.classList.remove('hassel');frameObs.disconnect();}
     dockDownloadMenu(editMode);
     if(editMode){
-      const t=document.getElementById('ribbonTitle');if(t)t.textContent=(window.VSTD&&window.VSTD.title)||document.title||'';
+      syncTitle();
       syncRibbon();buildFilm();dirtyCheck();
       frameObs.observe(frame,{subtree:true,childList:true,attributes:true,characterData:true});
     }
@@ -1469,6 +1467,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       return;
     }
     if(e.target.closest('#hud,#filmstrip,#vtip')||e.target.closest('#menu')||e.target.closest('#overview')||e.target.closest('#notesPanel'))return;
+    if(editingText&&selEl?.contains(e.target))return;
     const slide=slides[cur];
     let t=pickCandidate(e.target,slide);
     if(!t){const el=e.target;if(el!==slide&&el.nodeType===1&&slide.contains(el)&&(el.textContent||'').trim())t=el;}
@@ -1557,6 +1556,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   addEventListener('dblclick',e=>{
     if(!editMode)return;
     const slide=slides[cur];
+    if(editingText&&selEl?.contains(e.target))return;
     const t=pickCandidate(e.target,slide);
     if(t&&slide.contains(t)&&!t.isContentEditable){
       selectEl(t);
@@ -1609,20 +1609,6 @@ document.addEventListener('DOMContentLoaded',()=>{
       updateSelbox();
     }
   });
-  addEventListener('dblclick',e=>{
-    if(!editMode||!editingText)return;
-    const el=e.target.closest('[contenteditable="true"]');
-    if(!el)return;
-    e.preventDefault();
-    try{
-      const r=document.caretRangeFromPoint(e.clientX,e.clientY);
-      if(!r)return;
-      const sel=getSelection();
-      sel.removeAllRanges();sel.addRange(r);
-      sel.modify('move','backward','word');
-      sel.modify('extend','forward','word');
-    }catch(_){}
-  });
   function nudge(e){
     if(cropMode&&pictureKind(selEl)){
       const kind=pictureKind(selEl),cs=getComputedStyle(selEl);
@@ -1674,6 +1660,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const c=sec.cloneNode(true);
     c.classList.remove('active','mini');c.style.display='';
     c.removeAttribute('data-vstd');
+    // Ignore runtime page numbers when comparing a slide with its baseline.
+    const pill=c.querySelector('.pgpill');if(pill&&authoredPills.has(sec))pill.textContent=authoredPills.get(sec);
     c.querySelectorAll('[data-vstd-generated]').forEach(el=>el.remove());
     c.querySelectorAll('[contenteditable]').forEach(el=>el.removeAttribute('contenteditable'));
     if(window.__vclean)window.__vclean(c);
@@ -2111,7 +2099,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   // public surface for the Vessica layer
   function gotoNum(n){const v=visIdx();if(n>=1&&n<=v.length)show(v[n-1]);}
   window.VSTDP={show,goto:i=>show(i),gotoNum,step,cur:()=>cur,page:()=>dispNum(cur),count:slides.length,
-    slideEl:()=>slides[cur],toast,persistSlide};
+    slideEl:()=>slides[cur],selectedObject:()=>selEls.length===1?selEl:null,toast,persistSlide};
 })();
 
 /* ============ companion Markdown drawer ============ */
@@ -2302,123 +2290,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.__vpendingState=()=>st;
 })();
 
-/* ============ sticky notes — PL-style slide instructions ============ */
-(function(){
-  if(!(window.VSTD&&location.protocol.indexOf('http')===0))return;
-  if(window.__vme&&window.__vme.editable!==true)return;
-  const P=()=>window.VSTDP;
-  let pad,ta,list,refEl=null,refDesc='';
-  const PICK='.s-title,.s-lead,.src,.card,.colcard,.chev,.demoslot,.icontile,.pill,.todo,.kpi,.statxl,.headband,.bh,li,ul,table,svg,img,.term,.phone,[data-edit]';
-  function curId(){const a=document.querySelector('#frame > .slide.active');return a&&a.dataset.vstd;}
-  function describe(el){
-    if(el.tagName==='IMG'){const src=(el.getAttribute('src')||'').split('/').pop();return 'the image '+(src||'(inline)');}
-    if(el.tagName==='SVG'||el.tagName==='svg')return 'the chart/graphic (svg)';
-    const cls=(el.classList&&el.classList[0])?'.'+el.classList[0]+' ':'';
-    const t=(el.textContent||'').trim().replace(/\s+/g,' ').slice(0,70);
-    return (cls||el.tagName.toLowerCase()+' ')+(t?'"'+t+(t.length>=70?'…':'')+'"':'');
-  }
-  function clearRef(){
-    if(refEl)refEl.classList.remove('stickyref');
-    refEl=null;refDesc='';
-    if(pad){const c=pad.querySelector('.ref');c.style.display='none';pad.querySelector('.aim').style.display='block';}
-  }
-  function setRef(el){
-    if(refEl)refEl.classList.remove('stickyref');
-    refEl=el;refEl.classList.add('stickyref');
-    refDesc=describe(el);
-    const c=pad.querySelector('.ref');
-    c.querySelector('span').textContent='Re: '+refDesc;
-    c.style.display='flex';
-    pad.querySelector('.aim').style.display='none';
-  }
-  function pickListener(e){
-    if(!pad||pad.style.display!=='block')return;
-    if(e.target.closest('#stickyPad')||e.target.closest('#hud')||e.target.closest('#vstatus')||e.target.closest('#overview'))return;
-    const slide=document.querySelector('#frame > .slide.active');
-    if(!slide||!slide.contains(e.target))return;
-    let t=e.target.closest(PICK);
-    if(!t&&e.target!==slide&&(e.target.textContent||'').trim())t=e.target;
-    if(!t||t===slide)return;
-    e.preventDefault();e.stopPropagation();
-    setRef(t);
-  }
-  function ui(){
-    if(pad)return;
-    pad=document.createElement('div');pad.id='stickyPad';
-    pad.innerHTML='<h4>NOTE TO AGENT — THIS SLIDE</h4>'+
-      '<div class="ref"><span></span><b title="clear">&times;</b></div>'+
-      '<div class="aim">click an object on the slide to reference it</div>'+
-      '<div class="open-notes"></div>'+
-      '<textarea placeholder="What should change on this slide?&#10;e.g. Make the title punchier; swap the left chart for a 2x2; add the JPMorgan number"></textarea>'+
-      '<div class="row"><span class="hint">&#8984;&#9166; to queue &middot; Esc to close</span><button>Queue edit</button></div>';
-    document.body.appendChild(pad);
-    ta=pad.querySelector('textarea');list=pad.querySelector('.open-notes');
-    pad.addEventListener('keydown',e=>e.stopPropagation());
-    pad.querySelector('button').addEventListener('click',submit);
-    pad.querySelector('.ref b').addEventListener('click',clearRef);
-    document.addEventListener('click',pickListener,true);
-    ta.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){e.preventDefault();close();}
-      if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();submit();}
-    });
-    setInterval(refreshBadge,5000);
-    document.addEventListener('vstd:slide',()=>{refreshBadge();clearRef();if(pad.style.display==='block')loadOpen();});
-    refreshBadge();
-  }
-  function refreshBadge(){
-    const hb=document.getElementById('hudSticky');
-    if(!hb)return;
-    const st=(window.__vpendingState&&window.__vpendingState())||{};
-    const p=(st.pending||{})[curId()]||[];
-    hb.classList.toggle('pending',p.length>0);
-  }
-  async function loadOpen(){
-    list.innerHTML='';
-    const id=curId();if(!id)return;
-    try{
-      const r=await fetch('/api/deck/'+window.VSTD.deck+'/slide/'+id);
-      const j=await r.json();
-      const m=(j.companion||'').match(/## Edit requests\n([\s\S]*?)(?=\n## |$)/);
-      if(!m)return;
-      m[1].split('\n').filter(l=>l.startsWith('- ')&&!l.startsWith('- resolved:')).slice(0,6).forEach(l=>{
-        const d=document.createElement('div');
-        d.textContent=l.replace(/^- /,'').slice(0,110);
-        list.appendChild(d);
-      });
-    }catch(_){}
-  }
-  function toggle(){pad.style.display==='block'?close():open();}
-  function open(){
-    if(!curId()){P().toast('This slide has no id — save it first');return;}
-    pad.style.display='block';loadOpen();ta.focus();
-  }
-  function close(){pad.style.display='none';ta.blur();clearRef();document.dispatchEvent(new Event('vstd:interactionend'));}
-  async function submit(){
-    const text=ta.value.trim();
-    if(!text)return;
-    const id=curId(),deck=window.VSTD.deck;
-    try{
-      const r=await fetch('/api/deck/'+deck+'/slide/'+id);
-      const j=await r.json();
-      const m=(j.companion||'').match(/## Edit requests\n([\s\S]*?)(?=\n## |$)/);
-      const prev=((m&&m[1])||'').split('\n').filter(l=>l.trim()&&!l.startsWith('(resolved')).join('\n');
-      const tag=refDesc?' — re: '+refDesc:'';
-      const body=(prev?prev+'\n':'')+'- '+new Date().toISOString().slice(0,10)+' (sticky note'+tag+'): '+text;
-      window.__selfSave=Date.now();
-      const pr=await fetch('/api/deck/'+deck+'/slide/'+id+'/companion/'+encodeURIComponent('Edit requests'),{method:'PUT',body:body});
-      window.__selfSave=Date.now();
-      if(!pr.ok)throw new Error('save '+pr.status);
-      ta.value='';clearRef();
-      P().toast('Note queued — agent will pick it up');
-      if(window.__vreportHostedSync)window.__vreportHostedSync();
-      loadOpen();refreshBadge();
-      if(window.__vprogApply)setTimeout(window.__vprogApply,300);
-      close();
-    }catch(err){P().toast('Note failed: '+err.message);}
-  }
-  window.__stickyToggle=()=>{if(window.VSTDPresenterControl()){ui();toggle();}};
-  setTimeout(ui,600);
-})();
+/*VSTD:ANNOTATIONS*/
 
 /*VSTD:AVATAR*/
 /*VSTD:PRESENTER*/
@@ -3217,13 +3089,7 @@ ${window.__vbrief?.markdown()||'(no meeting brief yet)'}`;
     context:()=>window.__vreconf?.(),reset:()=>document.dispatchEvent(new Event('vstd:brief-reset')),
     changed:()=>drawer?.render()});
   drawer=window.VSTDDeckBrief.drawer(brief);
-  const hud=document.getElementById('hud');
-  if(hud){
-    const btn=document.createElement('button');btn.id='kbbtn';btn.textContent='KB';btn.title='View or clear this deck’s meeting brief';
-    btn.setAttribute('data-presenter-control','');btn.style.display=window.VSTDPresenterControl()?'':'none';
-    btn.addEventListener('click',event=>{event.stopPropagation();if(window.VSTDPresenterControl())drawer.open();});
-    hud.appendChild(btn);
-  }
+  window.__vopenBrief=()=>drawer.open();
   document.addEventListener('vstd:identity',()=>{if(window.VSTDPresenterControl())brief.refresh().catch(()=>{});});
   window.addEventListener('focus',()=>{if(window.VSTDPresenterControl())brief.refresh().catch(()=>{});});
   if(window.VSTDPresenterControl())brief.refresh().catch(()=>{});

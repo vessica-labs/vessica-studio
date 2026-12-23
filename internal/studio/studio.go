@@ -345,12 +345,7 @@ func (s *Studio) MoveSlide(deck, id, after string) (string, error) {
 	}
 	// Order is metadata, never a rename: concurrent text edits retain identity.
 	order := append(append(append([]string{}, rest[:pos]...), id), rest[pos:]...)
-	meta, err := s.LoadDeckMeta(deck)
-	if err != nil {
-		return "", err
-	}
-	meta.SlideOrder = order
-	if err := s.SaveDeckMeta(deck, meta); err != nil {
+	if err := s.editDeckField(deck, "slide_order", order); err != nil {
 		return "", err
 	}
 	return id, nil
