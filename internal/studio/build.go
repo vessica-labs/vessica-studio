@@ -15,6 +15,20 @@ import (
 	"sync"
 )
 
+// Build and delivery extraction must use identical engine-owned style blocks.
+// Expand embedded CSS here, before any tenant content enters the player.
+func playerWithEmbeddedCSS() ([]byte, error) {
+	player, err := templates.ReadFile("templates/player.html")
+	if err != nil {
+		return nil, err
+	}
+	css, err := templates.ReadFile("templates/annotations.css")
+	if err != nil {
+		return nil, err
+	}
+	return []byte(strings.Replace(string(player), "/*VSTD:ANNOTATION-CSS*/", string(css), 1)), nil
+}
+
 // Build assembles a deck: the engine's embedded player + theme.css +
 // deck.css + slide fragments -> decks/<deck>/build/index.html. Returns the
 // output path.
@@ -49,7 +63,7 @@ func (s *Studio) BuildWithAudienceURL(deck string, audienceURL *string) (string,
 		return "", err
 	}
 	themeDir := s.ThemeDir(meta.Theme)
-	player, err := templates.ReadFile("templates/player.html")
+	player, err := playerWithEmbeddedCSS()
 	if err != nil {
 		return "", fmt.Errorf("embedded player: %w", err)
 	}
@@ -181,7 +195,6 @@ func (s *Studio) BuildWithAudienceURL(deck string, audienceURL *string) (string,
 	player = []byte(strings.Replace(string(player), "/*VSTD:TEXT-EDIT*/", string(textEditJS), 1))
 	for _, asset := range []struct{ marker, path string }{
 		{"/*VSTD:ANNOTATIONS*/", "templates/annotations.js"},
-		{"/*VSTD:ANNOTATION-CSS*/", "templates/annotations.css"},
 		{"/*VSTD:TITLE-EDITOR*/", "templates/title-editor.js"},
 	} {
 		content, err := templates.ReadFile(asset.path)
